@@ -34,4 +34,11 @@ describe("getKnightMoves", () => {
     expect(path[0]).toEqual([3, 3]);
     expect(path[path.length - 1]).toEqual([4, 3]);
   });
+  test("when given the initial node as target returns it", () => {
+    const path = getShortestPath([0, 0], [0, 0]);
+
+    expect(path).toHaveLength(1);
+    expect(path[0]).toEqual([0, 0]);
+    expect(path[path.length - 1]).toEqual([0, 0]);
+  });
 });

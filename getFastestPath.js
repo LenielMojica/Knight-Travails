@@ -1,23 +1,35 @@
 import { getMovesFrom } from "./getMovesFrom.js";
 export const getShortestPath = (start, destination) => {
-  let queue = [start];
-  let path = new Set();
-  path.add(start.join(","));
+  let queue = [[start]];
+  let cameFrom = new Map();
+  cameFrom.set(start.join(","));
   let head = 0;
 
   while (
-    queue[head][0] !== destination[0] ||
-    queue[head][1] !== destination[1]
+    queue[head][0][0] !== destination[0] ||
+    queue[head][0][1] !== destination[1]
   ) {
-    let adjacentNodes = getMovesFrom(queue[head]);
-    let steps = adjacentNodes.length;
-    console.log("Square ", queue[head], "Added:", steps, "to the queue");
-    queue.push(...adjacentNodes);
+    let adjacentNodes = getMovesFrom(queue[head][0]);
+
     for (const node of adjacentNodes) {
-      path.add(node.join(","));
+      queue.push([node, queue[head][0]]);
+      if (!cameFrom.has(node.join(","))) {
+        cameFrom.set(node.join(","), queue[head][0].join(","));
+      }
     }
+
     head++;
   }
-  return path;
+
+  const getSteps = (target) => {
+    let getParent = (target) => cameFrom.get(target);
+    let result = [target.split(",").map(Number)];
+    while (getParent(target) !== undefined) {
+      result.push(getParent(target).split(",").map(Number));
+      target = getParent(target);
+    }
+    return result.reverse();
+  };
+
+  return getSteps(queue[head][0].join(","));
 };
-console.log(getShortestPath([0, 0], [1, 2]));
